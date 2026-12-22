@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import {
-  Package,
-  Grid,
-  LogOut,
-  ChevronLeft,
-  X,
-  Menu as MenuIcon,
-  MapPin as MapPinIcon,
-} from 'lucide-react';
+import { Package, Grid, LogOut, ChevronLeft, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import LanguageToggle from '../components/ui/LanguageToggle';
@@ -25,9 +17,8 @@ const Admin = () => {
   const { logout } = useAuth();
   const { lang } = useLanguage();
   const [activeTab, setActiveTab] = useState('products');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const [confirmData, setConfirmData] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {} });
+  const [confirmData, setConfirmData] = useState({ isOpen: false, title: '', message: '', onConfirm: () => { } });
   const [toastData, setToastData] = useState({ isOpen: false, message: '', type: 'success' });
 
   const showToast = (message, type = 'success') => {
@@ -38,133 +29,147 @@ const Admin = () => {
     setConfirmData({ isOpen: true, title, message, onConfirm });
   };
 
-  const NavItems = () => (
-    <>
-      <button
-        onClick={() => { setActiveTab('products'); setIsSidebarOpen(false); }}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-          activeTab === 'products' ? 'bg-primary-500 text-black shadow-sm' : 'text-surface-500 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-900/50'
-        }`}
-      >
-        <Package className="w-5 h-5" />
-        {lang === 'ar' ? 'المنتجات' : 'Products'}
-      </button>
-      <button
-        onClick={() => { setActiveTab('categories'); setIsSidebarOpen(false); }}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-          activeTab === 'categories' ? 'bg-primary-500 text-black shadow-sm' : 'text-surface-500 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-900/50'
-        }`}
-      >
-        <Grid className="w-5 h-5" />
-        {lang === 'ar' ? 'الفئات' : 'Categories'}
-      </button>
-      <button
-        onClick={() => { setActiveTab('stores'); setIsSidebarOpen(false); }}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
-          activeTab === 'stores' ? 'bg-primary-500 text-black shadow-sm' : 'text-surface-500 dark:text-surface-400 hover:bg-surface-50 dark:hover:bg-surface-900/50'
-        }`}
-      >
-        <MapPinIcon className="w-5 h-5" />
-        {lang === 'ar' ? 'الفروع' : 'Stores'}
-      </button>
-    </>
-  );
+  const tabs = [
+    { id: 'products', label: lang === 'ar' ? 'المنتجات' : 'Products', icon: Package },
+    { id: 'categories', label: lang === 'ar' ? 'الفئات' : 'Categories', icon: Grid },
+    { id: 'stores', label: lang === 'ar' ? 'الفروع' : 'Stores', icon: MapPin },
+  ];
 
   return (
-    <div className={`min-h-screen bg-surface-50 dark:bg-surface-950 flex flex-col lg:flex-row transition-colors duration-500 ${lang === 'ar' ? 'font-arabic' : ''}`}>
-      {/* Mobile Header */}
-      <header className="lg:hidden glass sticky top-0 z-50 px-4 h-16 flex items-center justify-between border-b border-surface-100 dark:border-surface-800">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setIsSidebarOpen(true)} className="p-2 -ml-2 text-slate-600 dark:text-slate-400">
-            <MenuIcon className="w-6 h-6" />
-          </button>
-          <h1 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Admin</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <LanguageToggle />
+    <div className={`min-h-screen bg-surface-50 dark:bg-surface-950 flex flex-col lg:flex-row transition-colors duration-300 ${lang === 'ar' ? 'font-arabic' : ''}`}>
+      {/* Mobile Top Header (like user Navbar) */}
+      <header className="lg:hidden sticky top-0 z-40 w-full bg-surface-50/85 dark:bg-surface-950/85 backdrop-blur-md">
+        <div className="w-full px-4 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <img
+              src="/logo-round.png"
+              alt="Burj Al Khaleej"
+              className="w-9 h-9 rounded-full object-cover"
+            />
+            <span className="text-sm font-semibold tracking-tight font-heading text-surface-900 dark:text-surface-50">
+              {lang === 'ar' ? 'برج الخليج' : 'Burj Al Khaleej'}
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-1 text-surface-900 dark:text-surface-50 shrink-0">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      {/* Sidebar - Desktop */}
-      <aside className="hidden lg:flex w-64 bg-white dark:bg-surface-900 border-r border-surface-100 dark:border-surface-800 flex-col fixed inset-y-0 transition-colors z-40">
-        <div className="p-8">
-          <Link to="/" className="flex items-center gap-2 mb-6 text-slate-500 hover:text-primary-500 transition-colors font-bold">
-            <ChevronLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
-            <span className="text-sm">{lang === 'ar' ? 'الرئيسية' : 'Home'}</span>
+      {/* Desktop Sidebar */}
+      <aside className={`hidden lg:flex w-60 bg-surface-100/70 dark:bg-surface-900/60 flex-col fixed inset-y-0 ${lang === 'ar' ? 'right-0' : 'left-0'} z-40`}>
+        <div className="px-5 pt-6 pb-4">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-surface-500 hover:text-primary-600 dark:hover:text-accent-saffron transition-colors mb-5">
+            <ChevronLeft className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+            <span>{lang === 'ar' ? 'العودة للرئيسية' : 'Back to Site'}</span>
           </Link>
-          <div className="flex items-center gap-3 mb-4">
-            <img src="/logo-round.png" alt="Logo" className="w-10 h-10 object-cover rounded-lg" />
-            <h1 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">Admin</h1>
+
+          <div className="flex items-center gap-3">
+            <img src="/logo-round.png" alt="Burj Al Khaleej" className="w-9 h-9 rounded-full object-cover" />
+            <div>
+              <h2 className="text-sm font-bold text-surface-900 dark:text-surface-50 font-heading leading-tight">
+                {lang === 'ar' ? 'برج الخليج' : 'Burj Al Khaleej'}
+              </h2>
+              <span className="text-[11px] font-medium text-primary-600 dark:text-accent-saffron">
+                {lang === 'ar' ? 'لوحة الإدارة' : 'Admin Portal'}
+              </span>
+            </div>
           </div>
-          <p className="text-xs text-slate-400 uppercase tracking-widest font-black">Burj Al Khaleej</p>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2">
-          <NavItems />
+        <nav className="flex-1 px-3 py-4 space-y-1">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive
+                  ? 'bg-primary-600 dark:bg-primary-500 text-white dark:text-surface-950 font-semibold'
+                  : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/70 hover:text-surface-900 dark:hover:text-white'
+                  }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="p-4 space-y-4 border-t border-surface-50 dark:border-surface-800">
-          <div className="flex justify-between items-center px-2">
-            <LanguageToggle direction="up" align={lang === 'ar' ? 'right' : 'left'} />
+        <div className="p-4 space-y-2">
+          <div className="flex items-center justify-between px-2 py-1 text-surface-700 dark:text-surface-200">
+            <LanguageToggle />
             <ThemeToggle />
           </div>
+
           <button
+            type="button"
             onClick={logout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 font-bold hover:bg-red-50 dark:hover:bg-red-900/10 transition-all"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
           >
-            <LogOut className="w-5 h-5" />
-            {lang === 'ar' ? 'تسجيل الخروج' : 'Logout'}
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>{lang === 'ar' ? 'تسجيل الخروج' : 'Logout'}</span>
           </button>
         </div>
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      <AnimatePresence>
-        {isSidebarOpen && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsSidebarOpen(false)} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] lg:hidden" />
-            <motion.aside initial={{ x: lang === 'ar' ? '100%' : '-100%' }} animate={{ x: 0 }} exit={{ x: lang === 'ar' ? '100%' : '-100%' }} className={`fixed inset-y-0 ${lang === 'ar' ? 'right-0' : 'left-0'} w-72 bg-surface-50 dark:bg-surface-900 z-[70] flex flex-col shadow-2xl lg:hidden`}>
-              <div className="p-6 flex items-center justify-between border-b border-slate-100 dark:border-white/5">
-                <h1 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">Menu</h1>
-                <button onClick={() => setIsSidebarOpen(false)} className="p-2 text-slate-400"><X className="w-6 h-6" /></button>
-              </div>
-              <nav className="flex-1 p-4 space-y-2">
-                <NavItems />
-              </nav>
-              <div className="p-6 border-t border-slate-100 dark:border-white/5">
-                <button onClick={logout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 font-bold bg-red-50 dark:bg-red-900/10 transition-all">
-                  <LogOut className="w-5 h-5" />
-                  Logout
-                </button>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
       {/* Main Content Area */}
-      <main className={`flex-1 p-4 sm:p-10 ${lang === 'ar' ? 'lg:mr-64' : 'lg:ml-64'}`}>
+      <main className={`flex-1 px-4 sm:px-8 lg:px-10 pt-6 pb-24 lg:py-8 ${lang === 'ar' ? 'lg:mr-60' : 'lg:ml-60'}`}>
         <AnimatePresence mode="wait">
           {activeTab === 'products' ? (
-            <motion.div key="products" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <motion.div key="products" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
               <ProductManager lang={lang} showToast={showToast} showConfirm={showConfirm} />
             </motion.div>
           ) : activeTab === 'categories' ? (
-            <motion.div key="categories" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <motion.div key="categories" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
               <CategoryManager lang={lang} showToast={showToast} showConfirm={showConfirm} />
             </motion.div>
           ) : (
-            <motion.div key="stores" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+            <motion.div key="stores" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
               <StoreManager lang={lang} showToast={showToast} showConfirm={showConfirm} />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
 
+      {/* Mobile Bottom Navbar — 4 items only (Products, Categories, Stores, Logout) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-50/95 dark:bg-surface-950/95 backdrop-blur-md border-t border-surface-200 dark:border-surface-800 px-2 py-2 grid grid-cols-4 gap-1">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${isActive
+                ? 'text-primary-600 dark:text-accent-saffron'
+                : 'text-surface-500 dark:text-surface-400'
+                }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={logout}
+          className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-semibold text-red-600 dark:text-red-400"
+        >
+          <LogOut className="w-5 h-5" />
+          <span>{lang === 'ar' ? 'خروج' : 'Logout'}</span>
+        </button>
+      </nav>
+
       <ConfirmDialog
         isOpen={confirmData.isOpen}
-        onClose={() => setConfirmData(prev => ({ ...prev, isOpen: false }))}
+        onClose={() => setConfirmData((prev) => ({ ...prev, isOpen: false }))}
         onConfirm={confirmData.onConfirm}
         title={confirmData.title}
         message={confirmData.message}
@@ -173,7 +178,7 @@ const Admin = () => {
         isOpen={toastData.isOpen}
         message={toastData.message}
         type={toastData.type}
-        onClose={() => setToastData(prev => ({ ...prev, isOpen: false }))}
+        onClose={() => setToastData((prev) => ({ ...prev, isOpen: false }))}
       />
     </div>
   );

@@ -2,38 +2,59 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Upload, Loader2, Image as ImageIcon, X } from 'lucide-react';
 import { useAddCategory, useUpdateCategory } from '../hooks';
-import { uploadToCloudinary } from '../../../lib/cloudinary';
+import { uploadToCloudinary, deleteFromCloudinary, validateImageFile, optimizeImageUrl } from '../../../lib/cloudinary';
 
 const CategoryModal = ({ category, onClose, lang, showToast }) => {
   const [name, setName] = useState(category?.name || '');
   const [imageFile, setImageFile] = useState(null);
-  const [preview, setPreview] = useState(category?.imageUrl || '');
+  const [preview, setPreview] = useState(category?.imageUrl ? optimizeImageUrl(category.imageUrl, { width: 400 }) : '');
   const [isSaving, setIsSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const addMutation = useAddCategory();
   const updateMutation = useUpdateCategory();
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
+    if (!file) return;
+    try {
+      validateImageFile(file);
       setImageFile(file);
       setPreview(URL.createObjectURL(file));
+    } catch (err) {
+      showToast(err.message, 'error');
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSaving(true);
+    setUploadProgress(0);
     try {
       let imageUrl = category?.imageUrl || '';
+      let imagePublicId = category?.imagePublicId || '';
+      let imageDeleteToken = category?.imageDeleteToken || '';
+
       if (imageFile) {
-        imageUrl = await uploadToCloudinary(imageFile);
+        const uploaded = await uploadToCloudinary(imageFile, {
+          onProgress: (pct) => setUploadProgress(pct),
+        });
+        imageUrl = uploaded.url;
+        imagePublicId = uploaded.publicId || '';
+        imageDeleteToken = uploaded.deleteToken || '';
       }
 
-      const data = { name, imageUrl };
+      const data = { name, imageUrl, imagePublicId, imageDeleteToken };
 
       if (category) {
         await updateMutation.mutateAsync({ id: category.id, data });
+        if (imageFile && category.imageUrl && category.imageUrl !== imageUrl) {
+          deleteFromCloudinary({
+            imageUrl: category.imageUrl,
+            publicId: category.imagePublicId,
+            deleteToken: category.imageDeleteToken,
+          });
+        }
         showToast(lang === 'ar' ? 'تم تحديث الفئة' : 'Category updated');
       } else {
         await addMutation.mutateAsync(data);
@@ -77,6 +98,19 @@ const CategoryModal = ({ category, onClose, lang, showToast }) => {
               {lang === 'ar' ? 'رفع صورة' : 'Upload Image'}
               <input type="file" className="hidden" accept="image/*" onChange={handleImageChange} />
             </label>
+            {isSaving && imageFile && (
+              <div className="w-full max-w-xs space-y-1">
+                <div className="h-1.5 w-full bg-surface-200 dark:bg-surface-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-primary-600 dark:bg-accent-saffron transition-all duration-200"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+                <p className="text-[11px] text-center text-surface-500 font-medium">
+                  {lang === 'ar' ? `جاري الرفع ${uploadProgress}%` : `Optimizing & uploading ${uploadProgress}%`}
+                </p>
+              </div>
+            )}
           </div>
 
           <div>

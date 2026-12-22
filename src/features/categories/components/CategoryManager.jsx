@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Grid, Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
 import { useCategories, useDeleteCategory } from '../hooks';
+import { optimizeImageUrl, deleteFromCloudinary } from '../../../lib/cloudinary';
 import CategoryModal from './CategoryModal';
 
 const CategoryManager = ({ lang, showToast, showConfirm }) => {
@@ -11,68 +11,72 @@ const CategoryManager = ({ lang, showToast, showConfirm }) => {
   const delMutation = useDeleteCategory();
 
   return (
-    <div className="w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">
+    <div className="w-full space-y-6">
+      <div className="flex flex-row items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-surface-900 dark:text-surface-50 truncate">
             {lang === 'ar' ? 'الفئات' : 'Categories'}
-          </h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1 font-bold text-sm sm:text-base">
-            {lang === 'ar' ? 'تنظيم المنتجات حسب الفئات' : 'Organize your products with categories'}
+          </h1>
+          <p className="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mt-0.5 truncate">
+            {lang === 'ar' ? 'تنظيم أصناف القائمة حسب الفئة' : 'Organize your menu items by category'}
           </p>
         </div>
         <button
+          type="button"
           onClick={() => {
             setEditingCategory(null);
             setIsModalOpen(true);
           }}
-          className="btn-primary w-full sm:w-auto"
+          className="btn-primary shrink-0 text-xs sm:text-sm py-2 px-3.5 sm:py-2.5 sm:px-5"
         >
-          <Plus className="w-5 h-5" />
-          {lang === 'ar' ? 'إضافة فئة' : 'Add Category'}
+          <Plus className="w-4 h-4" />
+          <span>{lang === 'ar' ? 'إضافة فئة' : 'Add Category'}</span>
         </button>
       </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center h-40">
-          <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-primary-600 dark:text-accent-saffron" />
         </div>
       ) : categories?.length === 0 ? (
-        <div className="w-full text-center py-16 bg-white dark:bg-surface-900 rounded-[32px] border border-dashed border-surface-200 dark:border-surface-800">
-          <Grid className="w-12 h-12 text-surface-200 dark:text-surface-800 mx-auto mb-4" />
-          <p className="text-surface-500 font-bold">{lang === 'ar' ? 'لا توجد فئات' : 'No categories found'}</p>
+        <div className="text-center py-16">
+          <Grid className="w-12 h-12 text-surface-300 dark:text-surface-700 mx-auto mb-3" />
+          <p className="text-surface-500 text-sm font-medium">{lang === 'ar' ? 'لا توجد فئات' : 'No categories found'}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="divide-y divide-surface-200 dark:divide-surface-800/70">
           {categories?.map((cat) => (
-            <motion.div
-              layout
+            <div
               key={cat.id}
-              className="bg-white dark:bg-surface-900 p-4 rounded-2xl shadow-sm border border-surface-100 dark:border-surface-800 flex items-center justify-between gap-4"
+              className="py-3.5 sm:py-4 flex items-center justify-between gap-4 hover:bg-surface-100/50 dark:hover:bg-surface-900/40 px-2 -mx-2 rounded-xl transition-colors"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl overflow-hidden shadow-sm bg-surface-100 dark:bg-surface-800 shrink-0">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface-200 dark:bg-surface-800 shrink-0">
                   {cat.imageUrl ? (
-                    <img src={cat.imageUrl} alt={cat.name} className="w-full h-full object-cover" />
+                    <img src={optimizeImageUrl(cat.imageUrl, { width: 200 })} alt={cat.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-primary-500/10 flex items-center justify-center text-primary-600 font-bold uppercase">
+                    <div className="w-full h-full bg-primary-500/10 flex items-center justify-center text-primary-600 dark:text-accent-saffron font-bold uppercase">
                       {cat.name.charAt(0)}
                     </div>
                   )}
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white">{cat.name}</h3>
+                <h3 className="font-semibold text-surface-900 dark:text-surface-50 text-sm sm:text-base truncate">{cat.name}</h3>
               </div>
-              <div className="flex items-center gap-1">
+
+              <div className="flex items-center gap-1 shrink-0">
                 <button
+                  type="button"
                   onClick={() => {
                     setEditingCategory(cat);
                     setIsModalOpen(true);
                   }}
-                  className="p-2 text-slate-400 hover:text-primary-500 transition-colors"
+                  className="p-2 rounded-lg text-surface-400 hover:text-primary-600 dark:hover:text-accent-saffron hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                  aria-label="Edit category"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     showConfirm(
                       lang === 'ar' ? 'حذف الفئة؟' : 'Delete Category?',
@@ -81,19 +85,29 @@ const CategoryManager = ({ lang, showToast, showConfirm }) => {
                         : `Are you sure you want to delete "${cat.name}"?`,
                       () => {
                         delMutation.mutate(cat.id, {
-                          onSuccess: () => showToast(lang === 'ar' ? 'تم حذف الفئة' : 'Category deleted'),
+                          onSuccess: () => {
+                            if (cat.imageUrl) {
+                              deleteFromCloudinary({
+                                imageUrl: cat.imageUrl,
+                                publicId: cat.imagePublicId,
+                                deleteToken: cat.imageDeleteToken,
+                              });
+                            }
+                            showToast(lang === 'ar' ? 'تم حذف الفئة' : 'Category deleted');
+                          },
                           onError: () => showToast(lang === 'ar' ? 'خطأ في حذف الفئة' : 'Failed to delete category', 'error')
                         });
                       }
                     );
                   }}
                   disabled={delMutation.isPending}
-                  className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                  className="p-2 rounded-lg text-surface-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                  aria-label="Delete category"
                 >
                   {delMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                 </button>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       )}

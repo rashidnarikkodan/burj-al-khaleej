@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { MapPin as MapPinIcon, Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
+import { MapPin, Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
 import { useLocations, useDeleteLocation } from '../hooks';
 import StoreModal from './StoreModal';
 
@@ -11,73 +10,77 @@ const StoreManager = ({ lang, showToast, showConfirm }) => {
   const delMutation = useDeleteLocation();
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">
+    <div className="w-full space-y-6">
+      <div className="flex flex-row items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-surface-900 dark:text-surface-50 truncate">
             {lang === 'ar' ? 'الفروع' : 'Stores'}
-          </h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1 font-bold text-sm sm:text-base">
-            {lang === 'ar' ? 'إدارة فروع المخبز ومعلومات التواصل' : 'Manage your bakery stores and contact info'}
+          </h1>
+          <p className="text-xs sm:text-sm text-surface-500 dark:text-surface-400 mt-0.5 truncate">
+            {lang === 'ar' ? 'إدارة فروع المخبز ومعلومات التواصل' : 'Manage bakery outlets and contact details'}
           </p>
         </div>
         <button
+          type="button"
           onClick={() => {
             setEditingStore(null);
             setIsModalOpen(true);
           }}
-          className="btn-primary w-full sm:w-auto"
+          className="btn-primary shrink-0 text-xs sm:text-sm py-2 px-3.5 sm:py-2.5 sm:px-5"
         >
-          <Plus className="w-5 h-5" />
-          {lang === 'ar' ? 'إضافة فرع' : 'Add Store'}
+          <Plus className="w-4 h-4" />
+          <span>{lang === 'ar' ? 'إضافة فرع' : 'Add Store'}</span>
         </button>
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-10 h-10 animate-spin text-primary-500" />
+        <div className="flex items-center justify-center h-40">
+          <Loader2 className="w-8 h-8 animate-spin text-primary-600 dark:text-accent-saffron" />
         </div>
       ) : stores?.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-surface-900 rounded-[32px] border border-dashed border-surface-200 dark:border-surface-800">
-          <MapPinIcon className="w-16 h-16 text-surface-200 dark:text-surface-800 mx-auto mb-4" />
-          <p className="text-surface-500 font-bold">{lang === 'ar' ? 'لا يوجد فروع' : 'No stores found'}</p>
+        <div className="text-center py-16">
+          <MapPin className="w-12 h-12 text-surface-300 dark:text-surface-700 mx-auto mb-3" />
+          <p className="text-surface-500 text-sm font-medium">{lang === 'ar' ? 'لا يوجد فروع' : 'No stores found'}</p>
         </div>
       ) : (
-        <div className="grid gap-3 sm:gap-4">
+        <div className="divide-y divide-surface-200 dark:divide-surface-800/70">
           {stores?.map((store) => (
-            <motion.div
-              layout
+            <div
               key={store.id}
-              className="bg-white dark:bg-surface-900 p-4 sm:p-5 rounded-2xl shadow-sm border border-surface-100 dark:border-surface-800 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6"
+              className="py-3.5 sm:py-4 flex items-center justify-between gap-4 hover:bg-surface-100/50 dark:hover:bg-surface-900/40 px-2 -mx-2 rounded-xl transition-colors"
             >
-              <div className="flex items-center gap-4 flex-1">
-                <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center text-primary-600 shrink-0">
-                  <MapPinIcon className="w-6 h-6" />
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-primary-500/10 flex items-center justify-center text-primary-600 dark:text-accent-saffron shrink-0">
+                  <MapPin className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">{store.name}</h3>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold">
-                    {store.region} • {store.phone}
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-surface-900 dark:text-surface-50 text-sm sm:text-base truncate">{store.name}</h3>
+                  <p className="text-xs text-surface-500 dark:text-surface-400 truncate mt-0.5">
+                    {store.region} · {store.phone}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2">
+
+              <div className="flex items-center gap-1 shrink-0">
                 <button
+                  type="button"
                   onClick={() => {
                     setEditingStore(store);
                     setIsModalOpen(true);
                   }}
-                  className="p-2 text-slate-400 hover:text-primary-500 transition-colors"
+                  className="p-2 rounded-lg text-surface-400 hover:text-primary-600 dark:hover:text-accent-saffron hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                  aria-label="Edit store"
                 >
-                  <Edit2 className="w-5 h-5" />
+                  <Edit2 className="w-4 h-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     showConfirm(
                       lang === 'ar' ? 'حذف الفرع؟' : 'Delete Store?',
                       lang === 'ar'
                         ? `هل أنت متأكد من حذف فرع "${store.name}"؟`
-                        : `Are you sure you want to delete "${store.name}" store?`,
+                        : `Are you sure you want to delete "${store.name}"?`,
                       () => {
                         delMutation.mutate(store.id, {
                           onSuccess: () => showToast(lang === 'ar' ? 'تم حذف الفرع' : 'Store deleted'),
@@ -87,12 +90,13 @@ const StoreManager = ({ lang, showToast, showConfirm }) => {
                     );
                   }}
                   disabled={delMutation.isPending}
-                  className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                  className="p-2 rounded-lg text-surface-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                  aria-label="Delete store"
                 >
-                  {delMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Trash2 className="w-5 h-5" />}
+                  {delMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                 </button>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       )}

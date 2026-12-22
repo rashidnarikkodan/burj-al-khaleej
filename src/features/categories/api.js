@@ -1,10 +1,11 @@
-import { 
-  collection, 
-  getDocs, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
-  doc, 
+import {
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  deleteField,
+  doc,
   serverTimestamp,
   orderBy,
   query
@@ -48,7 +49,17 @@ export const addCategory = async (categoryData) => {
 
 export const updateCategory = async (id, categoryData) => {
   const docRef = doc(db, 'categories', id);
-  await updateDoc(docRef, categoryData);
+  const sanitized = { updatedAt: serverTimestamp() };
+
+  Object.entries(categoryData).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '') {
+      sanitized[key] = deleteField();
+    } else {
+      sanitized[key] = value;
+    }
+  });
+
+  await updateDoc(docRef, sanitized);
 };
 
 export const deleteCategory = async (id) => {
