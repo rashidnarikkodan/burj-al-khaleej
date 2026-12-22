@@ -1,44 +1,58 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Readex+Pro:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
 :root {
-  --primary: #D4AF37;
-  --background: #fafaf9;
-  --foreground: #0c0a09;
+  --primary: #a67b24;
+  --saffron: #d4a843;
+  --background: #faf7f0;
+  --foreground: #18191d;
   color-scheme: light;
 }
 
 .dark {
-  --primary: #D4AF37;
-  --background: #0c0a09;
-  --foreground: #fafaf9;
+  --primary: #d4a843;
+  --saffron: #e3bf63;
+  --background: #111214;
+  --foreground: #faf7f0;
   color-scheme: dark;
 }
 
-/* Global Modern Typography & Font Smoothing */
+/* Global Typography & Font Smoothing */
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-surface-50 transition-[background-color,color] duration-500 min-h-screen relative;
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  line-height: 1.55;
-  letter-spacing: -0.011em;
+  @apply bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-surface-50 transition-colors duration-300 min-h-screen relative;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
-h1, h2, h3, h4, h5, h6, p, span, a, label, button, td, th, div {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+a,
+label,
+button,
+td,
+th,
+div {
   overflow-wrap: break-word;
 }
 
-/* Universal Action Pointer Cursor & Tactile UX */
+/* Pointer Cursor & Tactile UX */
 button,
 a,
 [role="button"],
@@ -52,22 +66,16 @@ summary,
 .cursor-pointer,
 .btn-primary,
 .btn-secondary {
-  cursor: pointer !important;
+  cursor: pointer;
   touch-action: manipulation;
 }
 
-button:active,
-a:active,
-[role="button"]:active {
-  cursor: pointer !important;
-}
-
-/* Language-Specific Consistent Typography */
+/* Language-Specific Typography */
 :lang(ar),
 [lang="ar"],
 [lang="ar"] body {
   font-family: 'Readex Pro', 'Cairo', system-ui, sans-serif;
-  line-height: 1.7;
+  line-height: 1.75;
   letter-spacing: normal;
 }
 
@@ -79,48 +87,94 @@ a:active,
   letter-spacing: normal;
 }
 
-/* Heading Typography Scaling per Language */
-h1, h2, h3, h4, h5, h6 {
-  @apply transition-colors duration-500 font-heading tracking-tight;
+/* Heading Typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  @apply font-heading tracking-tight;
 }
 
-[lang="ar"] h1, [lang="ar"] h2, [lang="ar"] h3, [lang="ar"] h4, [lang="ar"] h5, [lang="ar"] h6,
-:lang(ar) h1, :lang(ar) h2, :lang(ar) h3, :lang(ar) h4, :lang(ar) h5, :lang(ar) h6 {
+[lang="ar"] h1,
+[lang="ar"] h2,
+[lang="ar"] h3,
+[lang="ar"] h4,
+[lang="ar"] h5,
+[lang="ar"] h6,
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3,
+:lang(ar) h4,
+:lang(ar) h5,
+:lang(ar) h6 {
   font-family: 'Cairo', 'Readex Pro', sans-serif;
   letter-spacing: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
-[lang="hi"] h1, [lang="hi"] h2, [lang="hi"] h3, [lang="hi"] h4, [lang="hi"] h5, [lang="hi"] h6,
-:lang(hi) h1, :lang(hi) h2, :lang(hi) h3, :lang(hi) h4, :lang(hi) h5, :lang(hi) h6 {
+[lang="hi"] h1,
+[lang="hi"] h2,
+[lang="hi"] h3,
+[lang="hi"] h4,
+[lang="hi"] h5,
+[lang="hi"] h6,
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3,
+:lang(hi) h4,
+:lang(hi) h5,
+:lang(hi) h6 {
   font-family: 'Noto Sans Devanagari', sans-serif;
   letter-spacing: 0;
   font-weight: 700;
 }
 
+/* Warm Frosted Header & Card Surfaces */
 .glass {
-  @apply bg-white/70 dark:bg-surface-900/60 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.05)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
+  @apply bg-surface-50/90 dark:bg-surface-950/90 backdrop-blur-md border-surface-200 dark:border-surface-800;
+}
+
+.surface-card {
+  @apply bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 rounded-2xl shadow-sm transition-all duration-300;
 }
 
 .btn-primary {
-  @apply px-6 py-3 bg-primary-500 text-surface-950 font-black rounded-2xl hover:bg-primary-400 hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary-500/20 flex items-center justify-center gap-2 uppercase tracking-tighter;
+  @apply px-6 py-3 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-400 text-white dark:text-surface-950 font-semibold rounded-xl shadow-md shadow-primary-600/15 hover:shadow-lg hover:shadow-primary-600/25 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2;
 }
 
 .btn-secondary {
-  @apply px-6 py-3 bg-white/50 dark:bg-surface-900/50 text-surface-900 dark:text-surface-50 font-bold rounded-2xl border border-surface-200 dark:border-surface-800 hover:bg-surface-100 dark:hover:bg-surface-800 hover:scale-[1.02] active:scale-95 transition-all shadow-sm flex items-center justify-center gap-2;
+  @apply px-6 py-3 bg-white dark:bg-surface-900 text-surface-900 dark:text-surface-50 font-semibold rounded-xl border border-surface-200 dark:border-surface-800 hover:bg-surface-100 dark:hover:bg-surface-800 hover:border-surface-300 dark:hover:border-surface-700 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2;
 }
 
 .input-field {
-  @apply w-full px-5 py-4 rounded-2xl border border-surface-200 dark:border-surface-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all bg-white dark:bg-surface-900/50 text-surface-900 dark:text-surface-50 placeholder:text-surface-400;
+  @apply w-full px-4 py-3 rounded-xl border border-surface-200 dark:border-surface-800 focus:border-primary-600 dark:focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all bg-white dark:bg-surface-900 text-surface-900 dark:text-surface-50 placeholder:text-surface-400;
 }
 
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Infinite Smooth Marquee for Specialties Ticker */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-.animate-reveal {
-  animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+[dir="rtl"] .animate-marquee {
+  animation-direction: reverse;
 }
 
 ::-webkit-scrollbar {
@@ -138,16 +192,18 @@ h1, h2, h3, h4, h5, h6 {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
 [dir="rtl"] .input-with-icon-left {
-  padding-left: 1.25rem;
-  padding-right: 3rem;
+  padding-left: 1rem;
+  padding-right: 2.75rem;
 }
+
 [dir="ltr"] .input-with-icon-left {
-  padding-left: 3rem;
-  padding-right: 1.25rem;
+  padding-left: 2.75rem;
+  padding-right: 1rem;
 }

@@ -53,43 +53,34 @@ const Login = () => {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col items-center justify-center bg-surface-50 dark:bg-surface-950 px-4 transition-colors duration-500 overflow-hidden relative ${lang === 'ar' ? 'font-arabic' : ''}`}>
-      {/* Background Gold Orbs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[45%] aspect-square bg-primary-500/10 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[45%] aspect-square bg-primary-500/10 blur-[130px] rounded-full pointer-events-none" />
-
+    <div className={`min-h-screen flex flex-col items-center justify-center bg-surface-50 dark:bg-surface-950 px-4 transition-colors duration-300 relative ${lang === 'ar' ? 'font-arabic' : ''}`}>
       <header className="fixed top-0 left-0 right-0 p-4 sm:p-6 flex justify-between items-center z-50 max-w-7xl mx-auto">
-        <Link to="/" className="flex items-center gap-2 text-surface-600 dark:text-surface-400 hover:text-primary-500 font-bold transition-colors bg-white/70 dark:bg-surface-900/70 backdrop-blur-md px-4 py-2 rounded-2xl border border-surface-200 dark:border-surface-800 shadow-sm">
-          <ChevronLeft className={`w-5 h-5 ${lang === 'ar' ? 'rotate-180' : ''}`} />
-          <span className="hidden sm:inline">{lang === 'ar' ? 'العودة للرئيسية' : 'Back Home'}</span>
+        <Link to="/" className="flex items-center gap-2 text-surface-600 dark:text-surface-400 hover:text-primary-600 font-semibold transition-colors bg-white dark:bg-surface-900 px-4 py-2 rounded-xl border border-surface-200 dark:border-surface-800 shadow-sm">
+          <ChevronLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+          <span className="hidden sm:inline text-sm">{lang === 'ar' ? 'العودة للرئيسية' : 'Back Home'}</span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <LanguageToggle />
           <ThemeToggle />
         </div>
       </header>
 
       <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="max-w-md w-full bg-white/80 dark:bg-surface-900/80 backdrop-blur-2xl p-8 sm:p-10 rounded-[40px] relative z-10 border border-surface-200 dark:border-surface-800 shadow-2xl shadow-black/10 dark:shadow-black/50"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="max-w-md w-full bg-white dark:bg-surface-900 p-7 sm:p-9 rounded-2xl relative z-10 border border-surface-200 dark:border-surface-800 shadow-lg"
       >
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
-            className="w-20 h-20 bg-black dark:bg-surface-950 rounded-3xl flex items-center justify-center shadow-2xl mx-auto mb-6 border border-white/10 overflow-hidden group"
-          >
-            <img src="/logo-round.png" alt="Burj Al Khaleej Logo" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-          </motion.div>
+        <div className="text-center mb-7">
+          <div className="w-16 h-16 bg-surface-900 dark:bg-surface-800 rounded-xl flex items-center justify-center mx-auto mb-5 border border-surface-200 dark:border-surface-700 overflow-hidden">
+            <img src="/logo-round.png" alt="Burj Al Khaleej Logo" className="w-full h-full object-cover" />
+          </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mb-2 uppercase tracking-tighter">
+          <h1 className="text-2xl sm:text-3xl font-bold text-surface-900 dark:text-surface-50 mb-1.5">
             {lang === 'ar' ? 'تسجيل دخول الموظفين' : 'Staff Login'}
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-primary-500" />
+          <p className="text-surface-500 dark:text-surface-400 font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-primary-600 dark:text-primary-400" />
             {lang === 'ar' ? 'بوابة الإدارة الآمنة' : 'Secure Manager Portal'}
           </p>
         </div>
