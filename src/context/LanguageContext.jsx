@@ -12,7 +12,10 @@ export const languages = {
 };
 
 export const LanguageProvider = ({ children }) => {
-  const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'en');
+  const [lang, setLang] = useState(() => {
+    const saved = localStorage.getItem('lang');
+    return saved && languages[saved] ? saved : 'ar';
+  });
   const [region, setRegion] = useState(() => localStorage.getItem('region') || 'OM');
 
   useEffect(() => {
